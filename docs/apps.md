@@ -1,15 +1,60 @@
 # The apps
 
-FinGuard is one Rust backend used by two apps: a desktop app and an Android phone app.
-Both talk to the same JSON API and read the same kind of data; they differ in how the
-API reaches the page and in how they get filled with data. See `docs/storage.md` for
-where each one keeps its files and `docs/sync.md` for how they exchange data.
+FinGuard is one Rust backend used by three programs: the browser version (backend and
+frontend opened in a browser), the desktop program (a Linux program built with Tauri),
+and an Android phone app. All talk to the same JSON API and read the same kind of data;
+they differ in how the API reaches the frontend and in how they get filled with data.
+See `docs/storage.md` for where each one keeps its files and `docs/sync.md` for how they
+exchange data.
 
-## Desktop
+## Browser version
 
-The desktop app runs two processes: the Rust backend (`backend/`) and the React
+The browser version runs two processes: the Rust backend (`backend/`) and the React
 frontend (`frontend/`). The browser talks to the frontend, and the frontend's `/api`
 proxy forwards requests to the backend over HTTP on `127.0.0.1:3111`.
+
+## Desktop program (Linux)
+
+The desktop program is the Tauri project in `mobile/` built for Linux. It runs the
+backend and the frontend in one window and one process, like the phone app, so no
+separate backend, frontend, or Docker container has to run. It reads and writes
+`~/.local/share/finguard` and `~/.config/finguard`, so the data and the phone pairing
+carry over from the browser version when that uses the same folders. Docker uses them
+only by default: `FINGUARD_DATA_DIR` or `FINGUARD_CONFIG_DIR` in its `.env` can point it
+elsewhere. In that case the desktop program opens without those records, and its change
+log lock does not detect Docker. The `XDG_DATA_HOME` and `XDG_CONFIG_HOME` variables
+redirect the program.
+
+The program acts as the sync hub: the Sync page works as in the browser version, and
+closing the window quits the program and stops sync. Links in the Investments table
+open in the default browser through `xdg-open`.
+
+Unlike the phone app, the program does not redirect its data. Any development run,
+including `cargo tauri dev`, must set `HOME`, `XDG_DATA_HOME`, and `XDG_CONFIG_HOME` to a
+temporary folder first. In the dev container the default folders hold a backup of real
+records, and startup alone can write to them.
+
+Build it in the dev container, from `mobile/`:
+
+```
+cargo tauri build --no-bundle
+```
+
+The program is `backend/target-container/release/finguard`. Use `--no-bundle`: it skips
+packaging, which needs downloads the container's proxy blocks. A plain `cargo build`
+gives a program that looks for the dev server on port 5173. Running it needs the
+`webkit2gtk-4.1` package (`sudo pacman -S webkit2gtk-4.1` on Arch).
+
+The program and the Docker version cannot run together, because both want the sync
+change log in the data folder. Whichever starts second is refused: the program shows a
+message box and exits. To switch, run `docker compose down` first. A Docker backend
+started while the program is open exits at once, and `restart: unless-stopped` starts it
+again repeatedly. After the program closes, that backend takes the lock, so the next
+program start is refused.
+
+The version in `mobile/src-tauri/tauri.conf.json` is the version of both the desktop
+program and the Android app. `tauri.linux.conf.json` holds the desktop window and
+binary name and must not set a version.
 
 ## Phone (Android)
 
@@ -122,9 +167,9 @@ Seven themes ship with the app, switched from the header and kept as a saved
 preference. See `frontend/THEME_SYSTEM.md` for how the theme system is built before
 changing it.
 
-## Desktop versus phone
+## Browser version and desktop program versus phone
 
-|               | Desktop                                                                             | Phone                                                                |
+|               | Browser version and desktop program                                                 | Phone                                                                |
 | ------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Role in sync  | Hub: listens for a phone, issues pairing codes                                      | Pairs with a hub, starts each sync round                             |
 | Data location | `$XDG_DATA_HOME/finguard/` and `$XDG_CONFIG_HOME/finguard/` (see `docs/storage.md`) | The app's private data directory, used for both data and config      |

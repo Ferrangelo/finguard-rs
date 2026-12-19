@@ -7,8 +7,9 @@ no cloud service and no third-party server involved.
 
 ## How to sync
 
-1. On the desktop, open the Sync page. Its listener binds `0.0.0.0:3112` only while that
-   page stays open, and closes about 60 seconds after the page stops sending
+1. On the desktop (the browser version through Docker or `./run.sh`, or the Linux
+   desktop program), open the Sync page. Its listener binds `0.0.0.0:3112` only while
+   that page stays open, and closes about 60 seconds after the page stops sending
    heartbeats.
 2. On the desktop, issue a pairing code. It is 6 digits, valid for 5 minutes, and
    accepts 3 attempts before it is withdrawn.

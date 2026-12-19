@@ -1,11 +1,11 @@
 # Install and run
 
-FinGuard has two apps that share one backend: a desktop app (Rust backend plus a React
-web UI, run with Docker or Podman, or built from source) and an Android app (arm64
-only). See `docs/apps.md` for how they fit together and `docs/sync.md` for connecting a
-phone to a desktop.
+FinGuard has three programs that share one backend: the browser version (Rust backend
+plus a React web UI, run with Docker or Podman, or built from source), the Linux desktop
+program, and an Android app (arm64 only). See `docs/apps.md` for how they fit together
+and `docs/sync.md` for connecting a phone to a desktop.
 
-## Desktop with Docker Compose
+## Browser version with Docker Compose
 
 1. Download `docker-compose.yml` and `.env.example` from the repository root into an
    empty folder.
@@ -54,7 +54,7 @@ blocks it, see the firewall commands under "Ports and network" below; they matte
 now, because host networking sends the connection through the host's own firewall
 instead of Docker's bridge network rules.
 
-## Desktop with rootless Podman
+## Browser version with rootless Podman
 
 `run-podman.sh` runs the same two published images without Docker.
 
@@ -79,7 +79,7 @@ the script.
 To update: run `./run-podman.sh` again. It pulls the latest images and recreates both
 containers.
 
-## Desktop from source
+## Browser version from source
 
 Prerequisites:
 
@@ -96,6 +96,17 @@ Steps:
 
 `run.sh` starts the Rust backend (`cargo run`) and the frontend (`npm run dev`)
 together. Both bind to `127.0.0.1` by default.
+
+## Desktop program
+
+The Linux desktop program needs no backend, frontend, or Docker container. Install
+`webkit2gtk-4.1` (`sudo pacman -S webkit2gtk-4.1` on Arch), then run the program. Stop
+the Docker version first with `docker compose down`: the two cannot run together, and
+the second one to start is refused with a message box. The program uses
+`~/.local/share/finguard` and `~/.config/finguard` unless `XDG_DATA_HOME` or
+`XDG_CONFIG_HOME` say otherwise. If `FINGUARD_DATA_DIR` or `FINGUARD_CONFIG_DIR` in
+Docker's `.env` point elsewhere, the desktop program opens without those records and its
+change log lock does not detect Docker. See `docs/apps.md` for how to build the program.
 
 ## Ports and network
 
@@ -140,7 +151,7 @@ The frontend dev server reads `FINGUARD_DEV_HOST` to bind somewhere other than
 current compose files and `run-podman.sh` pass `--host 127.0.0.1` on the command line for
 that reason instead of setting the environment variable.
 
-## Updating the desktop app
+## Updating the browser version
 
 - Docker Compose: `docker compose pull`, then `docker compose up -d --force-recreate`.
 - Podman script: rerun `./run-podman.sh`.
