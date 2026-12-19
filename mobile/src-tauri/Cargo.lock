@@ -1362,6 +1362,7 @@ version = "0.1.2"
 dependencies = [
  "axum",
  "finguard_rs_backend",
+ "gtk",
  "log",
  "serde",
  "serde_json",

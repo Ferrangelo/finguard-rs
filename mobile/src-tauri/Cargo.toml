@@ -41,6 +41,13 @@ tower = { version = "0.5", features = ["util"] }
 # features cannot break this crate silently.
 tokio = { version = "1", features = ["sync", "time"] }
 
+# Linux desktop only. Tauri already compiles this exact gtk release for its
+# window, so naming it adds no download. The desktop program uses it to show
+# the startup error box before any window exists. Android's target_os is
+# `android`, so the phone build never sees it.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+
 [profile.dev]
 # Without this the debug info of the backend and Polars makes
 # libapp_lib.so about 1.7 GB and the debug APK about 1.8 GB. Dropping debug

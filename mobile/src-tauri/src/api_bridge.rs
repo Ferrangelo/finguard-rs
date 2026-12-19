@@ -7,7 +7,8 @@
 //! IPC does carry a body, so the page's `fetch` is replaced by
 //! `src/api_shim.js`, which sends each `/api/...` call to the
 //! [`api_request`] command below. That command runs the call against the same
-//! [`axum::Router`] the desktop binary serves.
+//! [`axum::Router`] the backend's own server binary serves. The Linux desktop
+//! program uses this bridge too.
 
 use std::collections::HashMap;
 use std::time::Duration;
@@ -42,7 +43,9 @@ pub enum ApiBackend {
   /// The row ID migration finished, so the router may touch the data files.
   Ready(axum::Router),
   /// Startup failed and no request may reach the data. Every API call
-  /// answers with this message instead.
+  /// answers with this message instead. Only Android builds it: the desktop
+  /// program refuses to open a window when startup fails.
+  #[cfg_attr(desktop, allow(dead_code))]
   Unavailable(String),
 }
 

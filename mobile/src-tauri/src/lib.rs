@@ -1,15 +1,33 @@
-//! The Android app: the finguard backend and the finguard page in one
-//! process, with no network port between them. [`api_bridge`] carries the
-//! page's API calls over Tauri's IPC.
+//! The Android app and the Linux desktop program: the finguard backend and
+//! the finguard page in one process, with no network port between them.
+//! [`api_bridge`] carries the page's API calls over Tauri's IPC.
+//!
+//! The two differ in startup. Android redirects the backend to the app's
+//! private folder and starts it in a background task. The desktop program
+//! starts the backend first, keeps the real data folders, and opens its
+//! window only once that succeeded (see [`desktop`]).
 
 mod api_bridge;
+#[cfg(desktop)]
+mod desktop;
 
 use api_bridge::ApiBackend;
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-  tauri::Builder::default()
+  // The desktop backend starts before Tauri does, so a refused start shows
+  // its message box and exits without ever opening a window.
+  #[cfg(desktop)]
+  let router = match desktop::start_backend() {
+    Ok(router) => router,
+    Err(message) => {
+      desktop::show_startup_error(&message);
+      std::process::exit(1);
+    }
+  };
+
+  let built = tauri::Builder::default()
     .plugin(api_bridge::init())
     .invoke_handler(tauri::generate_handler![api_bridge::api_request])
     .setup(|app| {
@@ -28,17 +46,53 @@ pub fn run() {
         )?;
       }
 
+      // The desktop window is not declared to Tauri (`create: false`), so
+      // this is the first moment the page can call the API.
+      #[cfg(desktop)]
+      {
+        startup.publish(ApiBackend::Ready(router));
+        if let Err(err) = desktop::open_window(app.handle()) {
+          desktop::show_startup_error(&format!("Finguard cannot open its window: {err}"));
+          std::process::exit(1);
+        }
+      }
+
       // `spawn_blocking`, because the migration and the change log baseline
       // each scan every Parquet file in every year folder and must not hold
       // up the event loop.
-      let handle = app.handle().clone();
-      tauri::async_runtime::spawn_blocking(move || {
-        startup.publish(start_backend(&handle));
-      });
+      #[cfg(mobile)]
+      {
+        let handle = app.handle().clone();
+        tauri::async_runtime::spawn_blocking(move || {
+          startup.publish(start_backend(&handle));
+        });
+      }
       Ok(())
     })
-    .run(tauri::generate_context!())
-    .expect("error while running tauri application");
+    .build(tauri::generate_context!());
+
+  #[cfg(desktop)]
+  let app = match built {
+    Ok(app) => app,
+    Err(err) => {
+      desktop::show_startup_error(&format!("Finguard cannot start: {err}"));
+      std::process::exit(1);
+    }
+  };
+  #[cfg(mobile)]
+  let app = built.expect("error while building tauri application");
+
+  // `Builder::run` is these same two calls with an empty callback.
+  app.run(|_app, event| {
+    // Closing the last window ends in `Exit`. Wait for a save in progress
+    // before the process goes.
+    #[cfg(desktop)]
+    if matches!(event, tauri::RunEvent::Exit) {
+      desktop::finish_writes();
+    }
+    #[cfg(mobile)]
+    let _ = event;
+  });
 }
 
 /// Point `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, and `HOME` at the app's own data
@@ -54,9 +108,10 @@ pub fn run() {
 ///   folders from these three variables on every call, not once at startup,
 ///   and the readiness gate in [`api_bridge`] holds every API call until this
 ///   task publishes its result, so no backend call can read them first.
-/// - The override is what keeps a build of this app on a development machine
-///   away from the real finguard data folder. In the dev container that
-///   folder holds the user's real financial records.
+/// - On Android the override keeps the app in its private folder. The desktop
+///   program does not call this function and uses the real folders (see
+///   [`desktop`]).
+#[cfg(mobile)]
 fn redirect_backend_paths(app: &tauri::AppHandle) -> Result<(), String> {
   let data_dir = app
     .path()
@@ -86,6 +141,7 @@ fn redirect_backend_paths(app: &tauri::AppHandle) -> Result<(), String> {
 /// come too late, and every row entered before it would stay out of the log
 /// and out of every sync. On a phone that starts empty, which is how the
 /// first pairing is meant to go, it records nothing and costs nothing.
+#[cfg(mobile)]
 fn start_backend(app: &tauri::AppHandle) -> ApiBackend {
   if let Err(message) = redirect_backend_paths(app) {
     log::error!("{message}");
