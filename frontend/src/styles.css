@@ -129,6 +129,44 @@
   }
 }
 
+/*
+ * Table text is larger from Tailwind's md breakpoint (48rem) up: text-xs becomes
+ * 14px and text-sm becomes 16px. Below it, the phone layout keeps its sizes.
+ * Tailwind's text-xs and text-sm utilities read --text-xs and --text-sm, and a
+ * custom property inherits, so redefining them on every table scales each cell,
+ * badge, button, and input inside it. The text-[10px] and text-[11px] classes
+ * carry no variable, so they get their own rules. The 12px side padding of
+ * cells (px-3) shrinks to 8px, because the
+ * larger text otherwise pushes the last column of the wider tables past the
+ * card at 1280px. These rules are outside any layer on purpose: unlayered CSS
+ * beats the utilities layer without needing a higher specificity.
+ */
+@media (min-width: 48rem) {
+  table {
+    --text-xs: 0.875rem;
+    --text-xs--line-height: calc(1.25 / 0.875);
+    --text-sm: 1rem;
+    --text-sm--line-height: 1.5;
+  }
+
+  table :is(th, td).px-3 {
+    padding-inline: 0.5rem;
+  }
+
+  table .text-\[10px\] {
+    font-size: 0.75rem;
+  }
+
+  table .text-\[11px\] {
+    font-size: 0.8125rem;
+  }
+
+  /* Column headers are the 11px text of the header row. */
+  table thead .text-\[11px\] {
+    font-size: 0.75rem;
+  }
+}
+
 @utility glass {
   background: var(--gradient-surface);
   backdrop-filter: blur(20px) saturate(140%);

@@ -39,6 +39,9 @@ export function MathInput({
     } else setDraft(Number.isFinite(value) ? String(value) : "");
   };
 
+  // From Tailwind's md breakpoint (48rem) up, table text is larger (see
+  // styles.css), so the side padding shrinks to keep a five-digit amount from
+  // being cut off in the month columns of the Cashflow and NetWorth tables.
   return (
     <input
       type="text"
@@ -59,7 +62,7 @@ export function MathInput({
         }
       }}
       className={cn(
-        "w-full rounded-md border border-transparent bg-transparent px-2 py-1 text-right text-sm tabular-nums",
+        "w-full rounded-md border border-transparent bg-transparent px-2 py-1 text-right text-sm tabular-nums md:px-0.5",
         "focus:border-primary/60 focus:bg-surface/70 focus:outline-none",
         className,
       )}

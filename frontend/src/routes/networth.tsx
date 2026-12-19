@@ -352,7 +352,7 @@ function InvestmentsTab({ refCurrency }: { refCurrency: Currency }) {
 
       <GlassCard title={`Investments · ${year}`}>
         <div className="scrollbar-thin overflow-x-auto">
-          <table className="w-full min-w-[1200px] text-sm">
+          <table className="w-full min-w-[1200px] md:min-w-[1100px] text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <th className="px-3 py-2 font-medium">Asset</th>
