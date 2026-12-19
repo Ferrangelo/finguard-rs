@@ -21,6 +21,8 @@ use finguard_rs_backend::{row_id_migration, sync, sync_baseline, write_lock, Err
 use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, WebviewWindowBuilder};
 
+use crate::zoom;
+
 /// The message for a second start. It names the Docker version because that
 /// is the usual holder of the lock.
 const ALREADY_OPEN: &str = "Finguard is already open on this computer, or its Docker version is \
@@ -94,7 +96,8 @@ pub fn show_startup_error(message: &str) {
 ///
 /// WebKitGTK drops `target="_blank"` links unless a new-window handler exists.
 /// The handler denies every new window and hands `http` and `https` links to
-/// the default browser.
+/// the default browser. The window also gets the zoom shortcut script, which the
+/// Android app does not get.
 pub fn open_window(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
   let config = app
     .config()
@@ -103,6 +106,7 @@ pub fn open_window(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     .first()
     .ok_or("tauri.linux.conf.json declares no window")?;
   let window = WebviewWindowBuilder::from_config(app, config)?
+    .initialization_script(zoom::INIT_SCRIPT)
     .on_new_window(|url, _features| {
       if matches!(url.scheme(), "http" | "https") {
         open_in_browser(url.as_str().to_owned());

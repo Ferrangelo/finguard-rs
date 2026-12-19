@@ -29,6 +29,18 @@ The program acts as the sync hub: the Sync page works as in the browser version,
 closing the window quits the program and stops sync. Links in the Investments table
 open in the default browser through `xdg-open`.
 
+Zoom the page with the keyboard, as in a browser. The mouse wheel does nothing.
+
+| Keys                  | Effect                           |
+| --------------------- | -------------------------------- |
+| Ctrl and `+` (or `=`) | Zoom in by 10 percentage points  |
+| Ctrl and `-`          | Zoom out by 10 percentage points |
+| Ctrl and `0`          | Back to 100%                     |
+
+The number pad keys work too. The level stays between 50% and 300% and is kept for the
+next start. The program saves it in the window's `localStorage`, not in the
+finguard data or config folders. In the browser version, the browser's own zoom keys apply.
+
 Unlike the phone app, the program does not redirect its data. Any development run,
 including `cargo tauri dev`, must set `HOME`, `XDG_DATA_HOME`, and `XDG_CONFIG_HOME` to a
 temporary folder first. In the dev container the default folders hold a backup of real

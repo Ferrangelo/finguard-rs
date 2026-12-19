@@ -10,6 +10,8 @@
 mod api_bridge;
 #[cfg(desktop)]
 mod desktop;
+#[cfg(desktop)]
+mod zoom;
 
 use api_bridge::ApiBackend;
 use tauri::Manager;
@@ -29,7 +31,11 @@ pub fn run() {
 
   let built = tauri::Builder::default()
     .plugin(api_bridge::init())
-    .invoke_handler(tauri::generate_handler![api_bridge::api_request])
+    .invoke_handler(tauri::generate_handler![
+      api_bridge::api_request,
+      #[cfg(desktop)]
+      zoom::apply_zoom
+    ])
     .setup(|app| {
       // The gate goes in first. Tauri has already built the window declared
       // in tauri.conf.json by the time this hook runs, so the page can call
