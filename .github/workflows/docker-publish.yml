@@ -1,7 +1,7 @@
 name: Build and Publish Images
 
 # The images build only from backend/ and frontend/, so pushes that change
-# neither (docs, README, mobile, other workflows) skip the rebuild.
+# neither (docs, README, tauri, other workflows) skip the rebuild.
 on:
   push:
     branches:

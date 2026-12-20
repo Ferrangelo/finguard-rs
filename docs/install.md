@@ -198,14 +198,14 @@ Toolchain versions, pinned in `.github/workflows/release-apk.yml`:
 - JDK 21
 - Node.js 26
 
-With that toolchain installed, run `cargo tauri android build` from the `mobile/`
+With that toolchain installed, run `cargo tauri android build` from the `tauri/`
 folder. A debug build installs as a separate app, `dev.finguard.app.debug`, alongside
 the release app `dev.finguard.app`, with its own data and its own pairing.
 
 ## How releases are built
 
 A tag named `vX.Y.Z` must match the `version` field in
-`mobile/src-tauri/tauri.conf.json`. Pushing that tag runs
+`tauri/src-tauri/tauri.conf.json`. Pushing that tag runs
 `.github/workflows/release-apk.yml`, which has three jobs: the first builds an unsigned
 APK with no access to the signing key, the second signs and verifies it, and the third
 attaches the signed APK and its `.sha256` file to a GitHub Release named after the tag.

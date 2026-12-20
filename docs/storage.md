@@ -10,7 +10,7 @@ All facts below come from the backend source, not from a running copy of the dat
 Docker and Podman map these to `/data/finguard` and `/config/finguard` inside the
 container, then bind-mount them from the host paths in `.env` or `run-podman.sh`.
 
-The Linux desktop program (`mobile/`, built for Linux) always uses these two folders
+The Linux desktop program (`tauri/`, built for Linux) always uses these two folders
 (unless `XDG_DATA_HOME` or `XDG_CONFIG_HOME` redirect it). Docker uses them only by
 default: `FINGUARD_DATA_DIR` or `FINGUARD_CONFIG_DIR` in `.env` can point it elsewhere,
 and then the desktop program opens without those records and its change log lock does
@@ -19,7 +19,7 @@ they share the sync change log.
 
 On the phone, both `XDG_DATA_HOME` and `XDG_CONFIG_HOME` point at the app's own private
 data directory, so data and config files share one `finguard/` folder there
-(`redirect_backend_paths` in `mobile/src-tauri/src/lib.rs`).
+(`redirect_backend_paths` in `tauri/src-tauri/src/lib.rs`).
 
 ## Data folder tree
 

@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 # Keep these matched to .devcontainer/Containerfile, where the local builds get
-# the same toolchain. mobile/ was generated with this tauri-cli version.
+# the same toolchain. tauri/ was generated with this tauri-cli version.
 env:
   TAURI_CLI_VERSION: 2.11.4
   NDK_VERSION: 30.0.16248370
@@ -43,17 +43,17 @@ jobs:
       - name: Check that the tag matches the app version
         if: github.ref_type == 'tag'
         run: |
-          conf_version=$(jq -r .version mobile/src-tauri/tauri.conf.json)
+          conf_version=$(jq -r .version tauri/src-tauri/tauri.conf.json)
           tag_version="${GITHUB_REF_NAME#v}"
           if [ "$conf_version" != "$tag_version" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match version $conf_version in mobile/src-tauri/tauri.conf.json. Set the version there, commit, and tag that commit."
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $conf_version in tauri/src-tauri/tauri.conf.json. Set the version there, commit, and tag that commit."
             exit 1
           fi
 
       - name: Compute the release APK name
         id: name
         run: |
-          version=$(jq -r .version mobile/src-tauri/tauri.conf.json)
+          version=$(jq -r .version tauri/src-tauri/tauri.conf.json)
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             name="finguard-${version}-arm64"
           else
@@ -72,8 +72,8 @@ jobs:
           java-version: '21'
           cache: gradle
           cache-dependency-path: |
-            mobile/src-tauri/gen/android/**/*.gradle*
-            mobile/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties
+            tauri/src-tauri/gen/android/**/*.gradle*
+            tauri/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -107,7 +107,7 @@ jobs:
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
             ~/.cargo/bin/cargo-tauri
-          key: cargo-android-${{ runner.os }}-tauri-${{ env.TAURI_CLI_VERSION }}-${{ hashFiles('mobile/src-tauri/Cargo.lock') }}
+          key: cargo-android-${{ runner.os }}-tauri-${{ env.TAURI_CLI_VERSION }}-${{ hashFiles('tauri/src-tauri/Cargo.lock') }}
           restore-keys: |
             cargo-android-${{ runner.os }}-tauri-${{ env.TAURI_CLI_VERSION }}-
 
@@ -121,13 +121,13 @@ jobs:
       # type has no signing config, so this always produces an unsigned APK. Signing
       # happens in the sign job, which is the only job that receives the key.
       - name: Build the unsigned release APK
-        working-directory: mobile
+        working-directory: tauri
         run: cargo tauri android build --apk --target aarch64 --ci
 
       - name: Stage the unsigned APK
         run: |
           shopt -s nullglob globstar
-          apks=(mobile/src-tauri/gen/android/app/build/outputs/apk/**/release/*.apk)
+          apks=(tauri/src-tauri/gen/android/app/build/outputs/apk/**/release/*.apk)
           if [ "${#apks[@]}" -ne 1 ]; then
             echo "::error::Expected one unsigned release APK, found ${#apks[@]}: ${apks[*]}"
             exit 1

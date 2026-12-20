@@ -15,7 +15,7 @@ proxy forwards requests to the backend over HTTP on `127.0.0.1:3111`.
 
 ## Desktop program (Linux)
 
-The desktop program is the Tauri project in `mobile/` built for Linux. It runs the
+The desktop program is the Tauri project in `tauri/` built for Linux. It runs the
 backend and the frontend in one window and one process, like the phone app, so no
 separate backend, frontend, or Docker container has to run. It reads and writes
 `~/.local/share/finguard` and `~/.config/finguard`, so the data and the phone pairing
@@ -46,7 +46,7 @@ including `cargo tauri dev`, must set `HOME`, `XDG_DATA_HOME`, and `XDG_CONFIG_H
 temporary folder first. In the dev container the default folders hold a backup of real
 records, and startup alone can write to them.
 
-Build it in the dev container, from `mobile/`:
+Build it in the dev container, from `tauri/`:
 
 ```
 cargo tauri build --no-bundle
@@ -64,16 +64,16 @@ started while the program is open exits at once, and `restart: unless-stopped` s
 again repeatedly. After the program closes, that backend takes the lock, so the next
 program start is refused.
 
-The version in `mobile/src-tauri/tauri.conf.json` is the version of both the desktop
+The version in `tauri/src-tauri/tauri.conf.json` is the version of both the desktop
 program and the Android app. `tauri.linux.conf.json` holds the desktop window and
 binary name and must not set a version.
 
 ## Phone (Android)
 
-The phone app (`mobile/`, built with Tauri 2) runs the same backend as a library inside
+The phone app (`tauri/`, built with Tauri 2) runs the same backend as a library inside
 one process, with no network port between the page and the backend. The page's calls to
 `/api/...` travel over Tauri's IPC channel instead of a socket
-(`mobile/src-tauri/src/lib.rs`, `mobile/src-tauri/src/api_bridge.rs`). Its release
+(`tauri/src-tauri/src/lib.rs`, `tauri/src-tauri/src/api_bridge.rs`). Its release
 package id is `dev.finguard.app`.
 
 ## Pages
@@ -225,7 +225,7 @@ finguard-rs/
 │   │   └── services/        # API client and shared types
 │   ├── Dockerfile
 │   └── package.json
-├── mobile/                  # Android app (Tauri 2)
+├── tauri/                   # Android app and Linux desktop program (Tauri 2)
 │   └── src-tauri/
 ├── .github/workflows/       # CI: image builds, APK releases
 ├── docs/                    # This documentation
