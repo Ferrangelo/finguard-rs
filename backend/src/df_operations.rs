@@ -62,7 +62,8 @@ fn register_expense_categories(primary: &str, secondary: &str) -> Result<()> {
 /// entry, including its irregular internal capitalization (e.g. `"MrStuff"`,
 /// `"TechDonations"`). These spellings already exist in user data and in the
 /// Python UI, so this list must stay a literal copy rather than a
-/// "corrected" or alphabetized version.
+/// "corrected" or alphabetized version. `"OtherHealth"` and
+/// `"GenericTravel"` are later additions that the Python dict does not have.
 fn special_cases() -> &'static [(&'static str, &'static str)] {
     &[
         ("tv", "TV"),
@@ -82,6 +83,8 @@ fn special_cases() -> &'static [(&'static str, &'static str)] {
         ("charityenv", "CharityEnv"),
         ("charityhum", "CharityHum"),
         ("patreon-like", "Patreon-Like"),
+        ("otherhealth", "OtherHealth"),
+        ("generictravel", "GenericTravel"),
     ]
 }
 
