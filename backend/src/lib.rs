@@ -73,6 +73,7 @@
 //! check it before changing a schema-affecting type in [`df_operations`].
 
 pub mod api;
+pub mod category_rename;
 pub mod config;
 mod dbs_backup;
 pub mod df_operations;
