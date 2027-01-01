@@ -1,11 +1,11 @@
 // App-wide state shared across every route: the selected year/month, the
-// list of years the backend has data for, the currency settings, a status
-// notification, and the `refresh`/`refreshTick` pair each route uses as its
-// data-invalidation signal (see the data-flow notes at the top of
-// routes/expenses.tsx and routes/networth.tsx). This app has no TanStack
-// Query cache to invalidate; `refresh()` incrementing `refreshTick` is what
-// causes every route's `useEffect`-based fetch to depend on and re-run after
-// a mutation.
+// list of years the backend has data for plus the current year, the
+// currency settings, a status notification, and the `refresh`/`refreshTick`
+// pair each route uses as its data-invalidation signal (see the data-flow
+// notes at the top of routes/expenses.tsx and routes/networth.tsx). This app
+// has no TanStack Query cache to invalidate; `refresh()` incrementing
+// `refreshTick` is what causes every route's `useEffect`-based fetch to
+// depend on and re-run after a mutation.
 import {
   createContext,
   useCallback,
@@ -95,7 +95,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     api
       .listYears()
-      .then(setYears)
+      .then((stored) => {
+        // The backend creates a year folder the first time a request reads
+        // that year. This request can run before any of those, so its list
+        // can lack the current year.
+        const currentYear = new Date().getFullYear();
+        setYears([...new Set([currentYear, ...stored])].sort((a, b) => b - a));
+      })
       .catch(() => {});
   }, [refreshTick]);
 
